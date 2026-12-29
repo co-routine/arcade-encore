@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ja"><meta charset="utf-8">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101022;color:#fff8dd;font:14px/1.6 system-ui,sans-serif;display:flex;gap:16px;align-items:center;justify-content:center;flex-direction:column;height:100dvh;user-select:none;-webkit-user-select:none}
+canvas{width:min(100vw,calc((100dvh - 150px) * 16 / 9),1152px);aspect-ratio:16/9;display:block;touch-action:none}
+output{position:absolute;top:36%;background:#101422e8;padding:8px 16px;font-weight:bold}
+output:empty{display:none}p{margin:0 14px;color:#d2cbe1;text-align:center;max-width:54em}
+button{border:none;border-bottom:3px solid #484076;color:#fff6e2;background:#312f54;font:bold 14px system-ui;min-height:46px;min-width:46px;padding:6px 14px;cursor:pointer;touch-action:none}
+button:active,.down{transform:translateY(2px);border-color:transparent;color:#ffe066}
+#pad,.arrows{display:flex;align-items:center;gap:8px;justify-content:center}
+.arrows button{font-size:17px;padding:6px}#space{background:#ffca55;border-color:#bd713b;color:#2a1330;min-width:130px}
+#sound{color:#e6ddff;font-size:12px}small{display:block}
+@media(pointer:coarse),(max-width:680px){
+ body{justify-content:center;gap:18px}canvas{width:min(100vw,calc((100dvh - 240px) * 16 / 9))}p{font-size:13px}
+ #pad{width:min(100vw,420px);justify-content:space-evenly;gap:3px;flex-wrap:wrap}
+ .arrows{display:grid;grid-template-columns:repeat(3,46px);gap:3px}
+ .arrows :first-child{grid-area:2/1}.arrows :nth-child(2){grid-area:1/2}
+ .arrows :nth-child(3){grid-area:2/3}.arrows :last-child{grid-area:2/2}
+ #sound{min-width:64px;padding:4px}#space span{display:block;white-space:nowrap}#space{min-width:80px;max-width:115px;min-height:66px;padding:4px 8px;font-size:13px}
+}
+@media(max-width:310px){#sound{margin-top:6px}}
+@media(max-height:480px) and (orientation:landscape){
+ body{gap:3px}canvas{width:min(100vw,calc((100dvh - 57px) * 16 / 9))}
+ #pad,.arrows{display:flex;gap:5px}#space span{display:inline}#pad{width:auto}#space{min-height:44px;max-width:none;min-width:120px}
+ p{display:none}button{min-height:44px}
+}
+[hidden]{display:none!important}
+</style>
+<canvas width="960" height="540" aria-label="ゲーム画面"></canvas>
+<output role="status">準備中…</output>
+<div id="pad">
+<div class="arrows" role="group" aria-label="方向キー">
+<button data-key="ArrowLeft" aria-label="左">←</button><button data-key="ArrowUp" aria-label="上">↑</button>
+<button data-key="ArrowRight" aria-label="右">→</button><button data-key="ArrowDown" aria-label="下" {{directions}}>↓</button></div>
+<button id="space" data-key="Space">Space <span>スタート</span></button>
+<button id="sound" aria-pressed="false">M · 音 OFF</button>
+</div>
+<p>{{tip}}</p>
+<script>
+const assets=ASSETS,canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d'),note=document.querySelector('output'),btn=document.querySelector('#sound')
+const unpack=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0))
+const driver=`
+"use strict";
+{
+ const surface=new OffscreenCanvas(960,540),brush=surface.getContext("2d",{alpha:false})
+ self.onmessage=({data})=>{
+  if(data.sprite)sheet=data.sprite
+  signals=[]
+  const state=frame(brush,data.dt,new Set(data.keys),new Set(data.pressed))
+  const image=surface.transferToImageBitmap()
+  self.postMessage({image,state,signals},[image])
+ }
+}
+`
+let ac=new AudioContext(),master=ac.createGain(),music,muted=true,paused=false,last=0,watch,worker,state,playTime=0
+master.gain.value=0;master.connect(ac.destination)
+function sound(key){
+ if(!Object.hasOwn(assets,key)||!(assets[key] instanceof AudioBuffer))return
+ const n=ac.createBufferSource(),gain=ac.createGain()
+ n.buffer=assets[key];n.loop=key==='music';gain.gain.value=n.loop?.36:.62
+ n.connect(gain);gain.connect(master);n.start()
+ if(n.loop)music=n
+}
+function mute(){
+ muted=!muted
+ if(!muted&&!paused)ac.resume()
+ master.gain.value=muted?0:.32
+ btn.textContent='M · 音 '+(muted?'OFF':'ON')
+ btn.setAttribute('aria-pressed',String(!muted))
+ btn.blur()
+}
+btn.onclick=mute
+function fail(){clearTimeout(watch);worker?.terminate();music?.stop();note.textContent='読み込みに失敗しました。ページを再読み込みしてください。';canvas.dataset.state='error'}
+window.onerror=fail
+const keys=new Set(),pressed=new Set(),pointers=new Map()
+const action=document.querySelector('#space span')
+function press(code){
+ if(!state)return
+ if(paused){
+  if(code==='Space'){ac.resume();paused=false;last=0;note.textContent='';action.textContent='{{action}}'}
+  return
+ }
+ if(!keys.has(code))pressed.add(code)
+ keys.add(code)
+ ac.resume()
+}
+onkeydown=e=>{
+ if(e.code==='KeyM'&&!e.repeat)mute()
+ if(!['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))return
+ e.preventDefault()
+ if(!e.repeat)press(e.code)
+}
+onkeyup=e=>keys.delete(e.code)
+for(const button of document.querySelectorAll('[data-key]')){
+ const code=button.dataset.key
+ button.onpointerdown=e=>{
+  if(e.button!==0)return
+  e.preventDefault();button.setPointerCapture(e.pointerId)
+  button.classList.add('down');pointers.set(e.pointerId,code);press(code)
+ }
+ button.onpointercancel=button.onpointerup=button.onlostpointercapture=e=>{
+  if(pointers.get(e.pointerId)!==code)return
+  pointers.delete(e.pointerId);button.classList.remove('down');keys.delete(code)
+ }
+ button.onclick=e=>{if(e.detail===0){press(code);setTimeout(()=>keys.delete(code),80)}}
+}
+document.querySelector('#pad').oncontextmenu=e=>e.preventDefault()
+onblur=()=>{
+ keys.clear();pressed.clear();pointers.clear()
+ for(const b of document.querySelectorAll('.down'))b.classList.remove('down')
+ if(state==='play'){
+  paused=true;ac.suspend();note.textContent='一時停止中　Space で再開';action.textContent='再開'
+ }
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)onblur()})
+function tick(time,sprite){
+ if(paused){requestAnimationFrame(tick);return}
+ let dt=last?Math.min(.05,(time-last)/1000):1/60
+ if(state==='play'&&music&&ac.state==='running'){
+ const target=ac.currentTime-musicStart
+ dt=Math.min(.05,Math.max(.001,target-playTime))
+ playTime+=dt
+ }
+ last=time;watch=setTimeout(fail,15000)
+ worker.postMessage({dt,keys:[...keys],pressed:[...pressed],sprite},sprite?[sprite]:[])
+ pressed.clear()
+}
+let musicStart
+async function boot(){
+ await Promise.all(Object.keys(assets).map(async k=>assets[k]=await ac.decodeAudioData(unpack(assets[k]).buffer)))
+ const sheet=await createImageBitmap(new Blob([unpack('SPRITES')],{type:'image/png'}))
+ const url=URL.createObjectURL(new Blob([driver,"\n",unpack("JSBASE")],{type:'text/javascript'}))
+ worker=new Worker(url)
+ worker.onerror=fail
+ URL.revokeObjectURL(url)
+ worker.onmessage=({data})=>{
+  clearTimeout(watch)
+  if(!(data?.image instanceof ImageBitmap)||!['ready','play','win','loss'].includes(data.state))return fail()
+  ctx.drawImage(data.image,0,0);data.image.close()
+  if(data.state!==state){
+   if(state==='play'){music?.stop();music=null;sound(data.state==='win'?'cash':'fail')}
+   if(data.state==='play'){musicStart=ac.currentTime;playTime=0;sound('music')}
+   state=data.state;canvas.dataset.state=state
+   action.textContent=state==='play'?'{{action}}':state==='ready'?'スタート':'もう一度'
+  }
+  if(!paused)note.textContent=''
+  for(const s of data.signals.slice(0,3))if(['ring','hit','cash','pop','fail','cool'].includes(s))sound(s)
+  requestAnimationFrame(tick)
+ }
+ tick(performance.now(),sheet)
+}
+boot().catch(fail)
+</script>
+</html>
