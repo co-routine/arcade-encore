@@ -35,7 +35,7 @@ def build(name, title, tip, action):
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{title} | Arcade Encore 検証用の試作集</title>
 <meta name="description" content="{tip}">
-<meta property="og:image" content="https://co-routine.com/arcade-encore/docs/{name}.png">
+<meta property="og:image" content="https://biwakonbu.github.io/boxel-games/arcade-encore/docs/{name}.png">
 <style>
 *{{box-sizing:border-box}}body{{margin:0;background:#101022;color:#ffedcd;font:600 14px system-ui,sans-serif}}
 header{{height:48px;display:flex;align-items:center;justify-content:space-between;margin:auto;max-width:1120px;padding:0 16px}}

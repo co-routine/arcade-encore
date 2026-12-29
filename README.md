@@ -1,6 +1,6 @@
 # Arcade Encore | 検証用の試作集
 
-[3本をブラウザで遊ぶ](https://co-routine.com/arcade-encore/)
+[3本をブラウザで遊ぶ](https://biwakonbu.github.io/boxel-games/arcade-encore/)
 
 ![蜂、窯、金床のゲーム画面](docs/share.png)
 
@@ -8,9 +8,9 @@
 
 | 作品 | 操作と注目点 | 目標 |
 | --- | --- | --- |
-| [Honey Heist / 蜂](https://co-routine.com/arcade-encore/queen.html) | 矢印で移動。同色が2個以上つながったら Space を短く押し、長押しで回収。右下の見本と同色なら怒りの増加が9ポイント減る。怒りが100%になると手持ちを失う | 60秒で蜜560個 |
-| [Kiln Roulette / 窯](https://co-routine.com/arcade-encore/kiln.html) | 矢印が輪に重なった瞬間に左・上・右。Space で売る。緑の枠なら1.6倍。売るたびに枠の位置が変わる | 54秒で4,800 |
-| [Magma Anvil / 金床](https://co-routine.com/arcade-encore/anvil.html) | 左右で狙い、上で火力を上げ、Space で叩く。金色の印に指定回数当てたら下で冷却。過不足は半額になる | 54秒で注文5件と2,500 |
+| [Honey Heist / 蜂](https://biwakonbu.github.io/boxel-games/arcade-encore/queen.html) | 矢印で移動。同色が2個以上つながったら Space を短く押し、長押しで回収。右下の見本と同色なら怒りの増加が9ポイント減る。怒りが100%になると手持ちを失う | 60秒で蜜560個 |
+| [Kiln Roulette / 窯](https://biwakonbu.github.io/boxel-games/arcade-encore/kiln.html) | 矢印が輪に重なった瞬間に左・上・右。Space で売る。緑の枠なら1.6倍。売るたびに枠の位置が変わる | 54秒で4,800 |
+| [Magma Anvil / 金床](https://biwakonbu.github.io/boxel-games/arcade-encore/anvil.html) | 左右で狙い、上で火力を上げ、Space で叩く。金色の印に指定回数当てたら下で冷却。過不足は半額になる | 54秒で注文5件と2,500 |
 
 **始め方**　Space で開始・再挑戦。ほかのタブに移ると一時停止し、Space で再開します。M で音を切り替えます。最初は無音です。スマートフォンでは画面のボタンを使えます。ゲーム内の表示は英語、画面の下に日本語のヒントがあります。
 
