@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#161022">
+<title>Arcade Encore | 検証用の試作集</title>
+<meta name="description" content="蜂、窯、金床。矢印とスペースキーの使い方を変えた、ブラウザで遊べる3本の検証用の試作集です。">
+<link rel="canonical" href="https://co-routine.com/arcade-encore/">
+<meta property="og:title" content="Arcade Encore | 検証用の試作集">
+<meta property="og:description" content="短く押すか、長く押すか。熱いうちに売るか、もう一打か。3本のミニゲームを遊び比べよう。">
+<meta property="og:url" content="https://co-routine.com/arcade-encore/">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://co-routine.com/arcade-encore/docs/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--cream:#fff3ce;--gold:#ffcb52;--violet:#c3aeda;--deep:#100c20}
+body{margin:0;min-height:100svh;color:var(--cream);font:500 16px/1.7 system-ui,sans-serif;background:radial-gradient(ellipse at 50% 0,#37205a,transparent 67%),var(--deep)}
+body:before{content:"";position:fixed;inset:0;background-image:radial-gradient(#bc9fff33 1px,transparent 1px);background-size:19px 19px;pointer-events:none;z-index:-1}
+main,footer,nav{width:min(1220px,91%);margin:auto}
+nav,footer{display:flex;align-items:center;justify-content:space-between;gap:22px;padding:22px 0;color:#d8c9ea;font-size:14px;flex-wrap:wrap}
+nav{font-weight:700}a{color:inherit;text-underline-offset:5px}nav a{text-decoration:none}nav a:hover,footer a:hover{color:white}
+a:focus-visible{outline:3px solid currentColor;outline-offset:6px}
+header{text-align:center;padding:clamp(20px,5vh,80px) 0 clamp(30px,6vh,80px)}
+.kicker{margin:0;font-size:14px;color:var(--gold);font-weight:800;letter-spacing:.15em}
+.kicker:before,.kicker:after{content:"";display:inline-block;width:7px;height:7px;margin:1px 13px;background:var(--gold);box-shadow:0 0 18px #ffcb52}
+h1{font:1000 clamp(32px,7.2vw,100px)/1.06 'Arial Black',system-ui,sans-serif;text-transform:uppercase;letter-spacing:-.055em;margin:10px 0 20px;text-shadow:0 .052em #d34d76,0 .10em #631e47,0 .13em #0d0a18}
+h1 span{color:var(--gold)}
+.intro{color:#e6d9f7;margin:0;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2vw,32px)}
+.game{display:flex;flex-direction:column;background:#221a36;color:var(--cream);text-decoration:none;border:2px solid #4b3e69;box-shadow:0 7px #0b0816;transition:transform .2s,border-color .2s}
+.game:first-child{--color:#ffcb52}.game:nth-child(2){--color:#75f1cf}.game:nth-child(3){--color:#ff9280}
+.game:is(:hover,:focus-visible){transform:translateY(-5px);border-color:var(--color)}
+.game img{width:100%;display:block;aspect-ratio:16/9;object-fit:cover}
+.copy{flex:1;display:flex;flex-direction:column;align-items:flex-start;padding:20px}
+.id{font:800 14px/1.6 ui-monospace,monospace;letter-spacing:.1em;color:var(--color)}
+h2{font-size:clamp(21px,2.1vw,32px);letter-spacing:-.04em;margin:3px 0;line-height:1.35}
+.copy p{color:#ddcfea;font-size:15px;margin:8px 0 18px;line-height:1.85}
+.play{font-size:15px;font-weight:800;margin-top:auto;color:var(--color)}
+.help{margin:44px 0 26px;color:#e9dbfc;text-align:center;font-size:14px}
+kbd{padding:3px 6px;background:#39274f;border-bottom:2px solid #644981;font-weight:700;color:var(--cream)}
+footer{border-top:1px solid #523b68;margin-top:34px;font-size:12px;justify-content:center;padding:22px 0 38px}
+@media(max-width:800px){
+.grid{grid-template-columns:1fr;gap:28px;max-width:510px;margin:auto}
+header{padding:28px 0 32px}.intro{font-size:14px;text-wrap:balance}.kicker{font-size:12px}nav{font-size:13px}
+.copy{padding:18px}h2{font-size:24px}footer{gap:12px 18px}footer span:first-child{width:100%;text-align:center}
+}
+@media(prefers-reduced-motion:reduce){.game{transition:none}.game:is(:hover,:focus-visible){transform:none}}
+</style>
+</head>
+<body>
+<nav><a href="https://co-routine.com/tidelight/#games">‹ ゲーム一覧</a><a href="https://github.com/co-routine/arcade-encore">GitHub ↗</a></nav>
+<main>
+<header>
+<p class="kicker">検証用の試作集</p>
+<h1>Arcade <span>Encore</span></h1>
+<p class="intro">矢印とスペースキーで遊べる3本。<wbr>押すタイミングと、手を止める瞬間を遊び比べよう。</p>
+</header>
+<div class="grid">
+<a class="game" href="queen.html"><img src="docs/queen.png" alt="蜂の女王と、3色の蜜が並ぶ盤面">
+<div class="copy"><span class="id">01 / 蜂　60秒</span><h2>Honey Heist</h2>
+<p>同じ色が2個以上つながったら短押し。蜂が怒りきる前に長押しで回収。目標は蜜560個。</p>
+<span class="play">▶ 蜜を集める</span></div></a>
+<a class="game" href="kiln.html"><img src="docs/kiln.png" alt="窯の前で器を打つ職人と、リズムを示す矢印">
+<div class="copy"><span class="id">02 / 窯　54秒</span><h2>Kiln Roulette</h2>
+<p>輪に矢印が重なる瞬間を狙って器を焼こう。緑の枠で売れば1.6倍。割れる前に4,800を稼げ。</p>
+<span class="play">▶ 器を焼く</span></div></a>
+<a class="game" href="anvil.html"><img src="docs/anvil.png" alt="金床で鉱石を叩く鍛冶屋と金色の的">
+<div class="copy"><span class="id">03 / 金床　54秒</span><h2>Magma Anvil</h2>
+<p>金の印を狙って叩き、注文ぴったりの回数で冷却。注文を5件仕上げて、合計2,500を目指そう。</p>
+<span class="play">▶ 鉱石を鍛える</span></div></a>
+</div>
+<p class="help"><kbd>Space</kbd> で開始・再挑戦　<kbd>M</kbd> で音の切り替え<br>スマートフォンでは画面下のボタンを使えます。</p>
+</main>
+<footer><span>© 2026 Arcade Encore contributors</span><a href="LICENSE">コード MIT</a><a href="LICENSES/CC-BY-4.0.txt">画像・音源 CC BY 4.0</a></footer>
+</body></html>
